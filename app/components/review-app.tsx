@@ -38,7 +38,11 @@ async function requestReview(form: FormData): Promise<Status> {
     return {
       type: "error",
       message:
-        body?.message ?? "예상하지 못한 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.",
+        body?.message ??
+        // Vercel 방화벽이 먼저 막으면 앱의 안내 문구 없이 429만 온다
+        (response.status === 429
+          ? "짧은 시간에 검토 요청이 많았습니다. 약 10분 뒤에 다시 시도해 주세요."
+          : "예상하지 못한 문제가 생겼습니다. 잠시 후 다시 시도해 주세요."),
       // 400은 입력을 고쳐야 하는 경우라 다시 시도해도 결과가 같다
       canRetry: response.status !== 400,
     };

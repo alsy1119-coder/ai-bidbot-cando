@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { summarizeDeadline, viewDeadlines } from "./deadline";
 import { checkEvidence, maskContacts } from "./evidence";
 import { judge } from "./judge";
+import { createLimiter, PER_IP, TOTAL } from "./rate-limit";
 import type { Extraction, Qualification } from "./schema";
 
 const q = (status: Qualification["status"]): Qualification => ({
@@ -107,5 +108,20 @@ describe("근거 대조와 개인정보 가리기", () => {
     expect(masked).not.toMatch(/김가상|031-000-0000|a@b/);
     expect(masked).toContain("20261204567");
     expect(masked).toContain("45,000,000원");
+  });
+});
+
+describe("AI 호출 횟수 제한", () => {
+  it("같은 주소는 정한 횟수까지만 허용하고, 시간이 지나면 다시 허용한다", () => {
+    const takeTurn = createLimiter();
+    for (let i = 0; i < PER_IP.count; i++) expect(takeTurn("a", 0)).toBe(0);
+    expect(takeTurn("a", 0)).toBe(PER_IP.windowMs);
+    expect(takeTurn("b", 0)).toBe(0);
+    expect(takeTurn("a", PER_IP.windowMs)).toBe(0);
+  });
+  it("주소를 계속 바꿔도 전체 횟수에서 막힌다", () => {
+    const takeTurn = createLimiter();
+    for (let i = 0; i < TOTAL.count; i++) expect(takeTurn(`ip${i}`, 0)).toBe(0);
+    expect(takeTurn("새 주소", 0)).toBe(TOTAL.windowMs);
   });
 });

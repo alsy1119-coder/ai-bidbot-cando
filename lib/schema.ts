@@ -47,7 +47,10 @@ export const extractionSchema = z.object({
   deadlines: z.array(
     z.object({
       label: z.string(),
-      date: z.string().describe("YYYY-MM-DD"),
+      date: z
+        .string()
+        .nullable()
+        .describe("YYYY-MM-DD, 날짜를 알 수 없으면 null"),
       time: z.string().nullable().describe("HH:MM, 시각이 없으면 null"),
     }),
   ),
@@ -59,7 +62,7 @@ export type Qualification = Extraction["qualifications"][number];
 export type RequiredDocument = Extraction["documents"][number];
 
 export type Verdict = "가능" | "불가" | "확인 필요";
-export type DeadlineStatus = "마감됨" | "마감 임박" | "진행 중";
+export type DeadlineStatus = "마감됨" | "마감 임박" | "진행 중" | "확인 필요";
 
 export type DeadlineView = {
   label: string;
@@ -88,4 +91,6 @@ export type ReviewResult = {
   // 근거 문장을 공고문에서 찾지 못해 목록에서 뺀 서류
   unverifiedDocuments: string[];
   documentAttachments: string[];
+  // PDF에서 글자를 읽지 못한 쪽 번호
+  unreadPages: number[];
 };

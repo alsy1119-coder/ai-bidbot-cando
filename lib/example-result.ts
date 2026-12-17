@@ -96,4 +96,5 @@ export const exampleResult: ReviewResult = {
   ],
   unverifiedDocuments: ["국세 및 지방세 납세증명서"],
   documentAttachments: [],
+  unreadPages: [],
 };

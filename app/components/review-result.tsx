@@ -22,6 +22,7 @@ const deadlineStyle: Record<DeadlineStatus, string> = {
   마감됨: "text-slate-600",
   "마감 임박": "text-red-800",
   "진행 중": "text-emerald-800",
+  "확인 필요": "text-amber-800",
 };
 
 const timings: RequiredDocument["timing"][] = [

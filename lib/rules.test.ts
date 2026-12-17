@@ -23,6 +23,12 @@ describe("참가 판정", () => {
     expect(judge([q("충족")], ["첨부.pdf"]).verdict).toBe("확인 필요");
     expect(judge([], []).verdict).toBe("확인 필요");
   });
+  it("읽지 못한 쪽이 있으면 가능이라고 하지 않고, 불가는 그대로 우선한다", () => {
+    const unread = judge([q("충족")], [], [2]);
+    expect(unread.verdict).toBe("확인 필요");
+    expect(unread.verdictReason).toContain("2쪽");
+    expect(judge([q("미충족")], [], [2]).verdict).toBe("불가");
+  });
 });
 
 describe("마감일", () => {

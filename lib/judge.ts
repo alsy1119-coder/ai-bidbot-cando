@@ -4,6 +4,7 @@ import type { Qualification, Verdict } from "./schema";
 export function judge(
   qualifications: Qualification[],
   qualificationAttachments: string[],
+  unreadPages: number[] = [],
 ): { verdict: Verdict; verdictReason: string } {
   const failed = qualifications.filter((q) => q.status === "미충족");
   if (failed.length > 0) {
@@ -19,6 +20,14 @@ export function judge(
     return {
       verdict: "확인 필요",
       verdictReason: "참가 자격이 별도 첨부파일에 있어 확인이 필요합니다.",
+    };
+  }
+
+  // 읽지 못한 쪽에 다른 자격 조건이 있을 수 있어 "가능"이라고 하지 않는다
+  if (unreadPages.length > 0) {
+    return {
+      verdict: "확인 필요",
+      verdictReason: `PDF ${unreadPages.join(", ")}쪽의 글자를 읽지 못해, 그 안에 다른 자격 조건이 있는지 확인이 필요합니다.`,
     };
   }
 

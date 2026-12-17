@@ -38,7 +38,11 @@ async function review(form: FormData): Promise<ReviewResult> {
   const checked = checkEvidence(found, notice.text);
   const deadlines = viewDeadlines(found.deadlines, now);
   const result: ReviewResult = {
-    ...judge(checked.qualifications, found.qualificationAttachments),
+    ...judge(
+      checked.qualifications,
+      found.qualificationAttachments,
+      notice.unreadPages,
+    ),
     noticeNumber: found.noticeNumber ?? NOT_FOUND,
     summary: {
       title: found.title ?? NOT_FOUND,

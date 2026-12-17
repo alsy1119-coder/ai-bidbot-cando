@@ -1,4 +1,4 @@
-import { AiError, extractNotice } from "@/lib/claude";
+import { AiError, extractNotice } from "@/lib/openai";
 import { summarizeDeadline, todayInKorea, viewDeadlines } from "@/lib/deadline";
 import { checkEvidence, maskAll } from "@/lib/evidence";
 import { judge } from "@/lib/judge";

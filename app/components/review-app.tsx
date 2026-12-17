@@ -97,7 +97,7 @@ export function ReviewApp() {
         />
         <div>
           <p className="mb-3 text-sm text-slate-700">
-            검토를 위해 회사 조건과 공고문이 외부 AI 서비스(Claude)로
+            검토를 위해 회사 조건과 공고문이 외부 AI 서비스(OpenAI)로
             전송됩니다. 공개된 공고문만 넣고, 개인정보는 적지 마세요.
           </p>
           <button

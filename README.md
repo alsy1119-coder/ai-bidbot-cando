@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI 입찰봇 캔두
 
-## Getting Started
+공공입찰 공고문 1건을 넣으면 **우리 회사가 참가할 수 있는지**, **무엇을 언제까지 내야 하는지** 알려주는 웹 앱입니다.
 
-First, run the development server:
+중소 조달기업의 입찰 담당자는 길고 복잡한 공고문을 직접 읽으며 참가 자격과 제출 서류, 마감일을 확인합니다. 캔두는 이 검토를 도와 시간을 줄이고, 조건이나 서류를 빠뜨리는 일을 막기 위해 만들었습니다.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 주요 기능
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**1. 공고 요약과 참가 자격 판정**
+- 회사 조건(업종, 지역, 최근 5년 실적, 보유 인증)과 공고문을 비교해 **가능 / 불가 / 확인 필요**로 판정합니다.
+- 자격 조건마다 공고문의 근거 문장을 함께 보여줍니다.
+- 공고명, 발주기관, 예산, 마감일, 참가 자격을 요약합니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**2. 제출 서류·마감일 체크리스트**
+- 서류를 입찰 시 / 낙찰 후 / 시점 확인 필요로 나누고, 필수 여부와 근거 문장을 보여줍니다.
+- 3일 이하로 남은 마감에 "마감 임박"을 표시하고, 가장 빠른 마감을 강조합니다.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 사용 방법
 
-## Learn More
+1. 회사 조건을 입력합니다.
+2. 공고문 PDF(1개, 4MB 이하)를 올리거나 내용을 붙여넣습니다.
+3. "검토하기"를 누르고 결과를 원문과 대조합니다.
 
-To learn more about Next.js, take a look at the following resources:
+HWP 파일과 스캔한 이미지로 된 PDF는 읽을 수 없습니다. 내용을 복사해 붙여넣어 주세요.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 작동 방식: AI가 읽고, 앱이 계산
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+AI는 공고문에서 자격 조건, 서류, 마감, 근거 문장을 찾습니다. 근거 문장이 원문에 실제로 있는지 확인하고, 최종 판정과 남은 날짜를 계산하는 일은 앱의 코드가 합니다. 그래서 같은 정보에는 항상 같은 판정 규칙이 적용됩니다.
 
-## Deploy on Vercel
+## 주의할 점
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- AI가 조건을 잘못 읽을 수 있습니다. **최종 판단 전에 꼭 원문을 확인하세요.**
+- 회사 조건과 공고문은 검토를 위해 OpenAI로 전송됩니다. 공개된 공고문만 넣고 개인정보는 적지 마세요.
+- 이 앱은 공고문, 회사 조건, 검토 결과를 서버에 저장하지 않습니다.
+- 과도한 사용을 막기 위해 검토 횟수를 제한합니다.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 내 컴퓨터에서 실행하기
+
+Node.js와 OpenAI API 키가 필요합니다.
+
+1. `npm install`을 실행합니다.
+2. 프로젝트 폴더에 `.env` 파일을 만들고 `OPENAI_API_KEY=발급받은 키`를 적습니다. 이 파일은 GitHub에 올라가지 않습니다.
+3. `npm run dev`를 실행하고 http://localhost:3000 을 엽니다.
+
+| 명령어 | 하는 일 |
+|---|---|
+| `npm run dev` | 개발 서버 실행 |
+| `npm test` | 핵심 규칙 시험 |
+| `npm run lint` | 코드 검사 |
+| `npm run build` | 배포용 빌드 |
+
+`samples/` 폴더에 바로 시험해 볼 수 있는 가상 공고 3건과 [정답표](samples/answers.md)가 있습니다.
+
+## 사용한 기술
+
+Next.js, React, TypeScript, Tailwind CSS, OpenAI API, zod, unpdf, Vitest, Vercel
+
+## 기획 문서
+
+- [PRD.md](PRD.md): 서비스 기획서
+- [PLAN.md](PLAN.md): 구현 계획과 성공 기준

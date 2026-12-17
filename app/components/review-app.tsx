@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MAX_PDF_BYTES } from "@/lib/limits";
 import type { CompanyProfile, ReviewResult } from "@/lib/schema";
 import { CompanyForm } from "./company-form";
+import { LoadingNotice } from "./loading-notice";
 import { NoticeForm, type NoticeMode } from "./notice-form";
 import { ReviewResultView } from "./review-result";
 
@@ -139,11 +140,7 @@ export function ReviewApp() {
             서류, 마감일이 여기에 나옵니다.
           </p>
         )}
-        {loading && (
-          <p role="status" className="text-slate-700">
-            공고문을 읽고 있습니다. 최대 60초가 걸립니다.
-          </p>
-        )}
+        {loading && <LoadingNotice limitSeconds={TIMEOUT_MS / 1000} />}
         {status.type === "error" && (
           <div role="alert" className="rounded-md bg-red-50 p-4 text-red-950">
             <p className="font-semibold">

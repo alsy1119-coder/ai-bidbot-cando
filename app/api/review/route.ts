@@ -71,7 +71,7 @@ export async function POST(request: Request) {
     // 공고문이나 회사 정보가 로그에 남지 않도록 오류 종류만 적는다
     console.error("검토 실패:", error instanceof Error ? error.name : "알 수 없음");
     return Response.json(
-      { message: "검토하지 못했습니다. 잠시 후 다시 시도해 주세요." },
+      { message: "예상하지 못한 문제가 생겼습니다. 잠시 후 다시 시도해 주세요." },
       { status: 500 },
     );
   }

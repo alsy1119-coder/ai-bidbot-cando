@@ -72,19 +72,24 @@ export async function extractNotice(
   }
 
   // 시간이 두 배로 늘지 않도록 자동 재시도는 하지 않는다
-  const client = new OpenAI({ timeout: TIMEOUT_MS, maxRetries: 0 });
+  const client = new OpenAI({ maxRetries: 0 });
+  // 답변이 시작된 뒤 멈추는 경우까지 포함해 전체 시간을 제한한다
+  const signal = AbortSignal.timeout(TIMEOUT_MS);
 
   try {
-    const response = await client.responses.parse({
-      model: "gpt-6.2-sol",
-      reasoning: { effort: "medium" },
-      max_output_tokens: 16000,
-      // 공고문과 회사 조건이 OpenAI의 응답 기록에 저장되지 않게 한다
-      store: false,
-      instructions: SYSTEM,
-      input: `<notice>\n${noticeText}\n</notice>\n\n<company>\n${describeCompany(company)}\n</company>\n\n오늘 날짜: ${today}\n\n위 공고문을 회사 조건과 비교해 정리해 주세요.`,
-      text: { format: zodTextFormat(extractionSchema, "notice_review") },
-    });
+    const response = await client.responses.parse(
+      {
+        model: "gpt-6.2-sol",
+        reasoning: { effort: "medium" },
+        max_output_tokens: 16000,
+        // 공고문과 회사 조건이 OpenAI의 응답 기록에 저장되지 않게 한다
+        store: false,
+        instructions: SYSTEM,
+        input: `<notice>\n${noticeText}\n</notice>\n\n<company>\n${describeCompany(company)}\n</company>\n\n오늘 날짜: ${today}\n\n위 공고문을 회사 조건과 비교해 정리해 주세요.`,
+        text: { format: zodTextFormat(extractionSchema, "notice_review") },
+      },
+      { signal },
+    );
 
     const refused = response.output.some(
       (item) =>
@@ -104,14 +109,16 @@ export async function extractNotice(
     return response.output_parsed;
   } catch (error) {
     if (error instanceof AiError) throw error;
+    if (signal.aborted) {
+      throw new AiError(
+        "AI의 응답이 늦어 중단했습니다. 잠시 후 다시 시도해 주세요.",
+      );
+    }
     throw new AiError(explain(error));
   }
 }
 
 function explain(error: unknown): string {
-  if (error instanceof OpenAI.APIConnectionTimeoutError) {
-    return "AI의 응답이 늦어 중단했습니다. 잠시 후 다시 시도해 주세요.";
-  }
   if (error instanceof OpenAI.AuthenticationError) {
     return "OpenAI API 키가 올바르지 않습니다. .env의 OPENAI_API_KEY를 확인해 주세요.";
   }

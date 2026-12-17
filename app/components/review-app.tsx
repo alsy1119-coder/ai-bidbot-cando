@@ -19,7 +19,7 @@ const emptyCompany: CompanyProfile = {
 type Status =
   | { type: "idle" }
   | { type: "loading" }
-  | { type: "error"; message: string }
+  | { type: "error"; message: string; canRetry: boolean }
   | { type: "done"; result: ReviewResult };
 
 async function requestReview(form: FormData): Promise<Status> {
@@ -29,10 +29,18 @@ async function requestReview(form: FormData): Promise<Status> {
       body: form,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    const body = await response.json();
-    return response.ok
-      ? { type: "done", result: body }
-      : { type: "error", message: body.message };
+    const body = await response.json().catch((error) => {
+      if (error instanceof SyntaxError) return null;
+      throw error;
+    });
+    if (response.ok && body) return { type: "done", result: body };
+    return {
+      type: "error",
+      message:
+        body?.message ?? "예상하지 못한 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.",
+      // 400은 입력을 고쳐야 하는 경우라 다시 시도해도 결과가 같다
+      canRetry: response.status !== 400,
+    };
   } catch (error) {
     const timedOut = error instanceof Error && error.name === "TimeoutError";
     return {
@@ -40,6 +48,7 @@ async function requestReview(form: FormData): Promise<Status> {
       message: timedOut
         ? "60초 안에 응답이 오지 않아 중단했습니다. 다시 시도해 주세요."
         : "서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.",
+      canRetry: true,
     };
   }
 }
@@ -65,6 +74,7 @@ export function ReviewApp() {
         type: "error",
         message:
           "PDF가 4MB보다 큽니다. 내용을 복사해 '내용 붙여넣기'에 넣어 주세요.",
+        canRetry: false,
       });
       return;
     }
@@ -136,15 +146,19 @@ export function ReviewApp() {
         )}
         {status.type === "error" && (
           <div role="alert" className="rounded-md bg-red-50 p-4 text-red-950">
-            <p className="font-semibold">검토하지 못했습니다</p>
+            <p className="font-semibold">
+              {status.canRetry ? "검토하지 못했습니다" : "입력을 확인해 주세요"}
+            </p>
             <p className="mt-1">{status.message}</p>
-            <button
-              type="button"
-              onClick={() => void submit()}
-              className="mt-3 min-h-11 rounded-md border border-red-900 px-4 text-sm font-bold hover:bg-red-100"
-            >
-              다시 시도
-            </button>
+            {status.canRetry && (
+              <button
+                type="button"
+                onClick={() => void submit()}
+                className="mt-3 min-h-11 rounded-md border border-red-900 px-4 text-sm font-bold hover:bg-red-100"
+              >
+                다시 시도
+              </button>
+            )}
           </div>
         )}
         {status.type === "done" && <ReviewResultView result={status.result} />}

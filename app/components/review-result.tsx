@@ -71,6 +71,13 @@ export function ReviewResultView({ result }: { result: ReviewResult }) {
         <p className="mt-3">{result.verdictReason}</p>
       </div>
 
+      {result.unreadPages.length > 0 && (
+        <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-950">
+          <strong>{result.unreadPages.join(", ")}쪽</strong>은 글자를 읽지
+          못했습니다. 빈 쪽이 아니라면 원문을 확인하세요.
+        </p>
+      )}
+
       <section className="space-y-3">
         <h3 className={headingClass}>자격 조건별 판단</h3>
         <AttachmentNotice
@@ -117,6 +124,7 @@ export function ReviewResultView({ result }: { result: ReviewResult }) {
 
       <section className={sectionClass}>
         <h3 className={headingClass}>마감일</h3>
+        {result.deadlines.length === 0 && <p>공고문에서 확인할 수 없음</p>}
         <ul className="space-y-2">
           {result.deadlines.map((deadline, index) => (
             <li
@@ -160,6 +168,10 @@ export function ReviewResultView({ result }: { result: ReviewResult }) {
             : {result.unverifiedDocuments.join(", ")}
           </p>
         )}
+        {result.documents.length +
+          result.unverifiedDocuments.length +
+          result.documentAttachments.length ===
+          0 && <p>공고문에서 확인할 수 없음</p>}
         {timings.map((timing) => {
           const documents = result.documents.filter((d) => d.timing === timing);
           if (documents.length === 0) return null;

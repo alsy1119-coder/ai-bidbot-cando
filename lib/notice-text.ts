@@ -1,7 +1,5 @@
 import { extractText, getDocumentProxy } from "unpdf";
-
-export const MAX_PDF_BYTES = 4 * 1024 * 1024;
-export const MAX_TEXT_LENGTH = 100_000;
+import { MAX_PDF_BYTES, MAX_TEXT_LENGTH } from "./limits";
 
 // 사용자에게 그대로 보여줄 수 있는 안내 문구를 담은 오류
 export class NoticeError extends Error {}

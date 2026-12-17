@@ -1,18 +1,23 @@
 import { z } from "zod";
 
 // 회사 조건: 사용자가 화면에 직접 입력하는 값
-export type CompanyRecord = {
-  name: string;
-  amount: string;
-  completedAt: string;
-};
+export const companySchema = z.object({
+  industry: z.string().max(500),
+  region: z.string().max(500),
+  records: z
+    .array(
+      z.object({
+        name: z.string().max(500),
+        amount: z.string().max(100),
+        completedAt: z.string().max(20),
+      }),
+    )
+    .max(50),
+  certifications: z.string().max(1000),
+});
 
-export type CompanyProfile = {
-  industry: string;
-  region: string;
-  records: CompanyRecord[];
-  certifications: string;
-};
+export type CompanyProfile = z.infer<typeof companySchema>;
+export type CompanyRecord = CompanyProfile["records"][number];
 
 // AI가 공고문에서 찾아낸 내용의 형식 (최종 판정과 날짜 계산은 앱이 한다)
 export const extractionSchema = z.object({
